@@ -714,43 +714,34 @@ function pillarsBlock(width) {
 }
 
 // -----------------------------------------------------------------------------
-// 4. FONDO DEL BOARD (degradado dentro de la paleta de azules, o blanco).
-//    Se aplica como PROPIEDAD del board (fills), no como capa posicionada:
-//    una capa absoluta rompería el flex y es justo lo que fallaba en v6/v7.
+// 4. FONDO DEL BOARD: UN SOLO TONO, SIN DEGRADADO.
+//    La marca no usa degradados en las paginas de Penpot. El fondo se aplica
+//    como PROPIEDAD del board (fills) y no como capa posicionada: una capa
+//    absoluta rompe el flex, que es justo lo que fallaba en v6/v7.
 // -----------------------------------------------------------------------------
 
-/**
- * Intenta aplicar un degradado lineal y VERIFICA la lectura.
- * La clave válida de la interfaz `Fill` de Penpot es `fillColorGradient`
- * (plugin-types/index.d.ts, campo declarado del fill). Con `fillGradient` el
- * runtime descarta el valor en silencio y el board se queda sin degradado,
- * así que aquí se usa la correcta y se relee para confirmarlo.
- */
-function paintBoard(board, endColor) {
+  /**
+   * Pinta el fondo del tablero con un unico tono de la paleta.
+   * Conserva la firma y el valor de retorno de la version anterior para no
+   * tener que tocar ninguna de las siete llamadas. Devuelve true si el relleno
+   * quedo aplicado, que es lo que se registra en consola.
+   */
+  function paintBoard(board, endColor) {
   const to = endColor || COLOR.blue100;
-  let gradientOk = false;
-  try {
-    board.fills = [{
-      fillColorGradient: {
-        type: 'linear',
-        startX: 0, startY: 0, endX: 0, endY: 1,
-        width: 1,
-        stops: [
-          { color: COLOR.white, opacity: 1, offset: 0 },
-          { color: COLOR.blue50, opacity: 1, offset: 0.55 },
-          { color: to, opacity: 1, offset: 1 },
-        ],
-      },
-    }];
-    const read = board.fills;
-    gradientOk = !!(read && read[0] && read[0].fillColorGradient);
-  } catch (e) {
-    gradientOk = false;
-  }
-  if (!gradientOk) {
-    try { board.fills = [solid(COLOR.white)]; } catch (e) { /* fill opcional */ }
-  }
-  return gradientOk;
+    // Fondo PLANO: la marca no usa degradados en las paginas de Penpot. Se
+    // conservan la firma y el valor de retorno para no tocar ninguna llamada.
+    let pintado = false;
+    try {
+      board.fills = [solid(to)];
+      const read = board.fills;
+      pintado = !!(read && read[0] && read[0].fillColor);
+    } catch (e) {
+      pintado = false;
+    }
+    if (!pintado) {
+      try { board.fills = [solid(COLOR.white)]; } catch (e) { /* fill opcional */ }
+    }
+    return pintado;
 }
 
 // -----------------------------------------------------------------------------
