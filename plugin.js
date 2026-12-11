@@ -714,14 +714,14 @@ function pillarsBlock(width) {
 }
 
 // -----------------------------------------------------------------------------
-// 4. FONDO DEL BOARD: UN SOLO TONO, SIN DEGRADADO.
+// 4. FONDO DEL BOARD: BLANCO, SIN DEGRADADO NI TINTE.
 //    La marca no usa degradados en las paginas de Penpot. El fondo se aplica
 //    como PROPIEDAD del board (fills) y no como capa posicionada: una capa
 //    absoluta rompe el flex, que es justo lo que fallaba en v6/v7.
 // -----------------------------------------------------------------------------
 
   /**
-   * Pinta el fondo del tablero con un unico tono de la paleta.
+   * Pinta el fondo del tablero en BLANCO: la marca no usa fondos tintados.
    * Conserva la firma y el valor de retorno de la version anterior para no
    * tener que tocar ninguna de las siete llamadas. Devuelve true si el relleno
    * quedo aplicado, que es lo que se registra en consola.
@@ -732,7 +732,7 @@ function pillarsBlock(width) {
     // conservan la firma y el valor de retorno para no tocar ninguna llamada.
     let pintado = false;
     try {
-      board.fills = [solid(to)];
+      board.fills = [solid(COLOR.white)];
       const read = board.fills;
       pintado = !!(read && read[0] && read[0].fillColor);
     } catch (e) {
